@@ -1,125 +1,140 @@
-# BookApp
+# 📱 QrCode Book Physical — Mobile App (Reader Digital Library)
 
-A mobile digital-library app built with **React Native (Expo)** on the front end and an **Express + MongoDB** REST API on the back end. Users register and verify their account by email OTP, then scan a QR code / enter a book code to add titles to their personal library, search their collection, and read books in-app.
+A React Native (Expo) mobile application and Express + MongoDB backend that lets physical book readers verify their account via Email OTP, scan QR codes (or enter book codes) from physical books to unlock digital editions, and read them in-app.
 
-> Built as part of **01418371 – Project Management and Digital Startup**.
+> **Built as part of 01418371 – Project Management and Digital Startup** *(forked from [thailand04171-maker/BookApp](https://github.com/thailand04171-maker/BookApp))*.
+>
+> ### 🔗 One System, Two Platforms
+> This project is part of a **Physical-to-Digital Book Ecosystem** sharing the same **MongoDB** database and **Cloudinary** storage:
+>
+> | Repository | Platform | What It Is About |
+> | :--- | :--- | :--- |
+> | [**QrCode-Book-Physical-MobileApp**](https://github.com/Apiwat-Spice/QrCode-Book-Physical-MobileApp) *(this repo)* | Mobile App (React Native / Expo + Express API) | **For Readers**: Register with Email OTP, scan the QR code (or enter the code) from a physical book to unlock its digital copy, search their personal library, and read books in-app. |
+> | [**QrCode-Book-Physical-Website**](https://github.com/Apiwat-Spice/QrCode-Book-Physical-Website) | Web Portal (Express + HTML/CSS/JS) | **For Admins & Librarians**: Upload books (cover + PDF), generate redeemable **Book Codes**, render printable **QR codes & barcodes**, view redemption analytics, manage app users/librarians, and revoke codes. |
 
 ---
 
-## Features
+## ✨ Features / Why Use It
 
-- **Email + OTP authentication** — register with email/password, verify via a 6-digit OTP sent by email, then log in with a persistent server-side session (`express-session` + `connect-mongo`)
-- **Add books by QR code or manual code entry** — scan a book's QR code (`expo-camera`) or type the code directly to add it to your library
-- **Personal library** — books linked to a user via `BookCodes`, with a home screen listing everything you own
-- **Search** — look up titles within your own collection
-- **In-app reader** — open and read an added book
-- **Profile & session management** — view the logged-in account and log out (destroys the server session)
-- **Cloud file storage** — book covers and PDFs are uploaded via `multer` and stored on **Cloudinary**
+Buyers of physical books often want a portable digital copy without purchasing the book twice. This mobile app bridges physical and digital reading by pairing one-time QR codes from the web portal with a personal mobile library.
 
-## Tech Stack
+- **Email + 6-Digit OTP Authentication**: Readers register with email and password, verify ownership via an OTP sent over Gmail (`nodemailer`), and stay signed in via MongoDB-backed sessions (`express-session` + `connect-mongo`).
+- **QR Code Scanner & Manual Code Entry**: Claim digital editions by scanning the QR code printed inside a physical book (`expo-camera` in `ScanQR`) or entering the book code manually (`AddbyCode`).
+- **Personal Digital Library**: Lists every book linked to the logged-in reader through `BookCodes`, complete with cover art and book descriptions (`Main_menu`, `Book_Decs`).
+- **Library Search & In-App Reader**: Quickly search owned titles (`Search` -> `/api/books/search/:query`) and read unlocked books directly inside the app (`Reader`).
+- **Profile & Session Control**: Inspect account details and securely destroy the server-side session on logout (`Profile`).
+- **Cloud Asset Delivery**: Serves book covers and PDF files stored on **Cloudinary** and uploaded via the companion web portal or API (`multer`).
 
-**Mobile app**
-- React Native + [Expo](https://expo.dev/)
-- React Navigation (native-stack + bottom-tabs)
-- `expo-camera` for QR scanning
+---
 
-**Backend (`/server`)**
-- Node.js + Express 5
-- MongoDB + Mongoose
-- `express-session` with `connect-mongo` for session storage
-- `bcrypt` for password hashing
-- `nodemailer` for OTP emails
-- `multer` + `cloudinary` for cover/PDF uploads
-
-## Project Structure
-
-```
-BookApp/
-├── App.js                  # Navigation stack (screens)
-├── index.js                 # Expo entry point
-├── server.js                 # Express app entry point
-├── Components/               # React Native screens (Welcome, Login, Sign_in, OTP,
-│                              # Main_menu, ScanQR, AddbyCode, Search, Book_Decs,
-│                              # Reader, Profile, TabNavigator)
-├── config/
-│   ├── db.js                 # MongoDB connection
-│   └── cloudinary.js         # Cloudinary config
-└── server/
-    ├── controllers/          # authController, bookController
-    ├── middleware/            # auth (session guard), upload (multer)
-    ├── models/                # User, Otp, Book, BookCodes
-    ├── routes/                # authRoutes, bookRoutes
-    └── utils/                 # sendOtpEmail
-```
-
-## API Overview
-
-| Method | Endpoint | Description | Auth |
-|---|---|---|---|
-| POST | `/api/auth/register` | Create account, sends OTP email | — |
-| POST | `/api/auth/verify-otp` | Verify the OTP and activate the account | — |
-| POST | `/api/auth/resend-otp` | Resend a fresh OTP | — |
-| POST | `/api/auth/login` | Log in, starts a session | — |
-| POST | `/api/auth/logout` | Destroy the session | Session |
-| GET | `/api/auth/profile` | Get the logged-in user's email | Session |
-| POST | `/api/books` | Upload a book (cover + PDF) | Session |
-| GET | `/api/books` | List all books | Session |
-| GET | `/api/books/my-books` | List books owned by the current user | Session |
-| GET | `/api/books/search/:query` | Search within the user's own books | Session |
-| GET | `/api/books/dashboard` | Totals + recent activity for the user | Session |
-| DELETE | `/api/books/:id` | Delete a book (and its Cloudinary files) | Session |
-
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js
-- An Android emulator/device (or iOS/web) for Expo
-- A MongoDB connection string
-- A Cloudinary account (for cover/PDF storage)
-- A Gmail account + [app password](https://support.google.com/accounts/answer/185833) (for sending OTP emails)
 
-### 1. Install dependencies
+- **Node.js** v18+ and **npm**
+- **Expo Go** on Android/iOS (or an Android Emulator / iOS Simulator)
+- A **MongoDB** connection string — use the same `MONGO_URI` as [QrCode-Book-Physical-Website](https://github.com/Apiwat-Spice/QrCode-Book-Physical-Website) so codes generated on the website unlock books in this app
+- A **Cloudinary** account (for book covers and PDFs)
+- A **Gmail** account with an [App Password](https://support.google.com/accounts/answer/185833) (for sending OTP verification emails)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Apiwat-Spice/QrCode-Book-Physical-MobileApp.git
+   cd QrCode-Book-Physical-MobileApp
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables**
+   Create a `.env` file in the project root:
+   ```env
+   MONGO_URI=your_mongodb_connection_string
+   CLOUDINARY_NAME=your_cloudinary_cloud_name
+   CLOUDINARY_API_KEY=your_cloudinary_api_key
+   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+   EMAIL_USER=your_gmail_address
+   EMAIL_PASS=your_gmail_app_password
+   ```
+
+4. **Start the backend API and Expo app** (use two terminals)
+   ```bash
+   # Terminal 1 — Express backend (http://localhost:3000)
+   node server.js
+
+   # Terminal 2 — Expo mobile client
+   npm run android   # or: npm run ios / npm run web / npm start
+   ```
+
+> **Physical device tip:** Screens currently point to `http://10.0.2.2:3000` (Android Emulator loopback). Update the API host in `Components/` to your computer's local LAN IP if testing on a physical phone.
+
+---
+
+## 💡 Usage
+
+### Example: Registering via OTP and Fetching Your Unlocked Books
+
+**Input (Login & Fetch Owned Books via API):**
 ```bash
-npm install
+# 1. Log in and store the session cookie
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -c cookies.txt \
+  -d '{ "email": "reader@example.com", "password": "yourpassword" }'
+
+# 2. Fetch books unlocked via QR / BookCodes for the logged-in user
+curl http://localhost:3000/api/books/my-books -b cookies.txt
 ```
 
-### 2. Configure environment variables
-Create a `.env` file in the project root (this file is git-ignored):
-```env
-MONGO_URI=your_mongodb_connection_string
-CLOUDINARY_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-EMAIL_USER=your_gmail_address
-EMAIL_PASS=your_gmail_app_password
+**Output (`200 OK`):**
+```json
+[
+  {
+    "_id": "67c1a2b3c4d5e6f7a8b9c0d1",
+    "title": "Digital Startup Playbook",
+    "coverImage": "https://res.cloudinary.com/.../cover.jpg",
+    "pdfUrl": "https://res.cloudinary.com/.../book.pdf"
+  }
+]
 ```
 
-### 3. Run the app
-The API server and the Expo app run separately — you'll need **two terminals**:
+### End-to-End Reader Flow
 
-```bash
-# Terminal 1 — backend API (http://localhost:3000)
-node server.js
+1. **Input**: Open the app -> register with email -> enter the 6-digit OTP from Gmail -> tap **Scan QR** (or **Add by Code**) and scan a code generated on [QrCode-Book-Physical-Website](https://github.com/Apiwat-Spice/QrCode-Book-Physical-Website).
+2. **Output**: The `BookCode` is bound to your account, the book appears immediately on the **Home** shelf (`Main_menu`), and tapping it opens the in-app **Reader**.
 
-# Terminal 2 — Expo app
-npm run android   # or: npm run ios / npm run web
-```
+---
 
-> The mobile app currently points at hardcoded local IPs (e.g. `10.0.2.2:3000` for the Android emulator) in a few screens — update these to your machine's LAN IP or the emulator loopback address as needed.
+## ⚙️ Configuration
 
-## Initial Setup (for reference)
+| Variable / Setting | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `MONGO_URI` | Yes | — | MongoDB connection string shared with [QrCode-Book-Physical-Website](https://github.com/Apiwat-Spice/QrCode-Book-Physical-Website) (also stores sessions via `connect-mongo`) |
+| `CLOUDINARY_NAME` | Yes | — | Cloudinary cloud name for book covers and PDF files |
+| `CLOUDINARY_API_KEY` | Yes | — | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Yes | — | Cloudinary API secret |
+| `EMAIL_USER` | Yes | — | Gmail address used by Nodemailer to send registration OTP codes |
+| `EMAIL_PASS` | Yes | — | Gmail App Password for `EMAIL_USER` |
+| Backend Port (`server.js`) | — | `3000` | Express API port (`http://localhost:3000`) |
+| Client API Base (`Components/*.js`) | — | `http://10.0.2.2:3000` | Local backend URL for Android Emulator (replace with LAN IP on physical devices) |
 
-This project was scaffolded with:
-```bash
-npx create-expo-app Book --template blank
-npm install expo
-npm install @react-navigation/native @react-navigation/native-stack
-npm install @react-navigation/bottom-tabs
-npx expo install react-native-screens react-native-safe-area-context
-npx expo install expo-camera
-npm i express mongoose dotenv bcrypt cloudinary nodemailer express-session cors connect-mongo@5 multer
-```
+---
 
-## Course Context
+## 🤝 Contributing & License
 
-This repository is a project for **01418371 – Project Management and Digital Startup**.
+### Contributing
+
+1. Fork this repository.
+2. Create a feature branch: `git checkout -b feat/your-feature`.
+3. Commit your changes: `git commit -m "feat: describe your change"`.
+4. Push to your branch and open a Pull Request.
+
+Because `Book`, `BookCodes`, and `User` collections are shared with [QrCode-Book-Physical-Website](https://github.com/Apiwat-Spice/QrCode-Book-Physical-Website), please ensure any database schema changes stay compatible across both repositories.
+
+### License
+
+No `LICENSE` file is currently included in this repository (built for educational/coursework use under **01418371 – Project Management and Digital Startup**).
